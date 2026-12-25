@@ -1,0 +1,127 @@
+package com.dorm.lightsout.lan;
+
+import android.app.*;
+import android.net.Uri;
+import android.os.*;
+import android.view.*;
+import android.webkit.*;
+import android.widget.Toast;
+import com.dorm.lightsout.core.*;
+import java.io.*;
+import java.net.*;
+import java.util.*;
+import org.json.JSONArray;
+
+public class MainActivity extends Activity {
+    private WebView view;
+    private GameServer server;
+    private boolean atHome;
+    private static final int PORT=8123;
+
+    @Override public void onCreate(Bundle b) {
+        super.onCreate(b);
+        home();
+    }
+    void home() {
+        if(server!=null){server.stop();server=null;}
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        open("file:///android_asset/web/home.html",true);
+    }
+    void open(String url,boolean local) {
+        WebView old=view;
+        atHome=local;
+        WebView w=new WebView(this);
+        view=w;
+        w.setBackgroundColor(0xff10142b);
+        WebSettings s=w.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        if(local) w.addJavascriptInterface(new Launcher(),"Launcher");
+        else if(server!=null) w.addJavascriptInterface(new Host(),"LightsOut");
+        final String base=url.split("[?]")[0];
+        w.setWebViewClient(new WebViewClient(){
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r){return true;}
+            public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                String u=r.getUrl().toString();
+                if(u.startsWith(local?"file:///android_asset/web/":base))return null;
+                return new WebResourceResponse("text/plain","utf-8",new ByteArrayInputStream(new byte[0]));
+            }
+            public void onReceivedError(WebView v,WebResourceRequest r,WebResourceError e){
+                if(!local && r.isForMainFrame() && view==v) {
+                    Toast.makeText(MainActivity.this,"没连上房主，请检查热点和地址",Toast.LENGTH_LONG).show();
+                    v.post(()->{if(v==view)home();});
+                }
+            }
+        });
+        setContentView(w);
+        if(old!=null){old.stopLoading();old.destroy();}
+        w.loadUrl(url);
+    }
+    static boolean privateIP(InetAddress a) {
+        return a instanceof Inet4Address && a.isSiteLocalAddress();
+    }
+    static JSONArray addressesNow() {
+        List<String> list=new ArrayList<>();
+        try {
+            for(NetworkInterface n:Collections.list(NetworkInterface.getNetworkInterfaces())){
+                String id=n.getName();
+                if(!n.isUp() || n.isLoopback() || id.matches("^(rmnet|tun|ccmni|dummy|p2p|v4-|clat|ppp).*")) continue;
+                for(InetAddress a: Collections.list(n.getInetAddresses())) if(privateIP(a)){
+                    String entry=a.getHostAddress()+":"+PORT;
+                    if(id.matches("^(ap|swlan|softap).*"))list.add(0,entry);else list.add(entry);
+                }
+            }
+        }catch(SocketException ignored){}
+        return new JSONArray(list);
+    }
+    public class Host {
+        @JavascriptInterface public String addresses(){return addressesNow().toString();}
+        @JavascriptInterface public void vibrate(String pattern){
+            Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);
+            if(v!=null && v.hasVibrator())v.vibrate(65);
+        }
+        @JavascriptInterface public void home(){runOnUiThread(MainActivity.this::home);}
+    }
+    public class Launcher {
+        @JavascriptInterface public void host(String name){
+            runOnUiThread(()->{
+                if(!atHome)return;
+                String key=UUID.randomUUID().toString();
+                try {
+                    server=new GameServer(new Hall(new Room(key,new java.security.SecureRandom().nextLong(),1)),new Assets(){
+                        public InputStream open(String path) throws IOException{
+                            if(!path.matches("[a-zA-Z0-9_./-]+") || path.startsWith("/") || path.startsWith("home."))return null;
+                            try{return getAssets().open("web/"+path);}catch(FileNotFoundException e){return null;}
+                        }
+                        public File apk(){return new File(getApplicationInfo().sourceDir);}
+                    },PORT);
+                    server.start();
+                    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    open("http://127.0.0.1:"+PORT+"/?key="+key+"&name="+Uri.encode(name),false);
+                }catch(IOException e){
+                    Toast.makeText(MainActivity.this,"开房失败，请检查 8123 端口是否被占用",Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+        @JavascriptInterface public void join(String ip,String name){
+            if(!ip.matches("[0-9]{1,3}(\\.[0-9]{1,3}){3}"))return;
+            try{
+                InetAddress a=InetAddress.getByName(ip);
+                if(!privateIP(a) || !ip.equals(a.getHostAddress()))return;
+                runOnUiThread(()->{if(atHome)open("http://"+ip+":"+PORT+"/?name="+Uri.encode(name),false);});
+            }catch(IOException ignored){}
+        }
+    }
+    @Override public void onBackPressed(){
+        if(atHome){finish();return;}
+        new AlertDialog.Builder(this).setMessage(server==null?"离开牌桌？":"关闭房间？所有玩家会断开连接。")
+            .setNegativeButton("继续玩",null).setPositiveButton("回首页",(d,i)->home()).show();
+    }
+    @Override public void onWindowFocusChanged(boolean f){super.onWindowFocusChanged(f);if(f)getWindow().getDecorView().setSystemUiVisibility(5894);}
+    @Override protected void onPause(){view.onPause();super.onPause();}
+    @Override protected void onResume(){super.onResume();view.onResume();}
+    @Override protected void onDestroy(){if(server!=null)server.stop();view.destroy();super.onDestroy();}
+}

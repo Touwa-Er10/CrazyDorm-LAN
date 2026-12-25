@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>疯狂宿舍 · 宿舍局域网派对</title>
+<style>
+@font-face{font-family:d;src:url(font.woff2)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:#fff3d1;background:#11132b;font:17px/1.7 system-ui,"Microsoft Yahei",sans-serif}a{color:inherit;text-decoration:none}nav,section,footer{width:min(1140px,88%);margin:auto}nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:20px}nav{height:78px}nav strong{font:26px d;display:flex;gap:12px;align-items:center}i{display:inline-block;width:27px;height:27px;background:#ffda5e;border-radius:50%;position:relative;transform:rotate(-32deg)}i:after{content:'';background:#11132b;position:absolute;top:-4px;right:-3px;border-radius:100%;width:24px;height:24px}nav a{margin-left:32px;font-size:15px}nav a:hover,footer a:hover{color:#ffcc54}header{position:relative;isolation:isolate;overflow:hidden;border-top:1px solid #36374c;border-bottom:5px solid #090b1e;background:#131533}header:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#131533 1%,#131533 24%,transparent 62%),linear-gradient(0deg,#12153077,transparent 32%),url(home.jpg) right 45%/76% auto no-repeat;z-index:-1}
+.hero{min-height:clamp(490px,42vw,670px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:50px 0 60px}
+small{font:bold 12px/1.6 Arial,sans-serif;letter-spacing:3px;color:#9ee2c7}
+h1,h2,h3,p{margin:0}h1{font:clamp(88px,8.7vw,144px)/1.1 d;color:#ffdb69;transform:rotate(-5deg);text-shadow:0 6px #be482d,0 11px #090a21;-webkit-text-stroke:2px #221731;margin:14px 0 30px -6px}h2{font:clamp(36px,4vw,60px)/1.15 d}h3{font:28px/1.5 d}
+.hero p{font:clamp(21px,2.1vw,32px)/1.6 d;text-shadow:1px 2px 4px #090e24}.cta{display:flex;align-items:center;gap:24px;margin-top:30px}
+.btn,button{cursor:pointer;font:21px d;background:#ffda62;color:#16172b;border:3px solid #101229;border-radius:16px 21px 14px 20px;box-shadow:0 5px #a84a2a,0 8px #0b0e22;padding:14px 23px;display:inline-flex;align-items:center;gap:12px}
+.btn:hover,button:hover{transform:translateY(-2px)}.cta span{font-size:14px;color:#ede8de;text-shadow:0 1px 4px #141635}
+.paper{background:#fff1d0;color:#171832;padding:64px 0 72px;background-image:radial-gradient(#eccfa6 .8px,transparent .8px);background-size:9px 9px}
+.paper small{color:#aa3d29}h2{margin:9px 0 32px}
+.steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5%}.steps>div{display:grid;grid-template-columns:47px 1fr;gap:12px}
+.steps b{background:#fa7651;border:3px solid #191a33;border-radius:54% 44% 49% 42%;height:44px;display:grid;place-items:center;font:26px d;transform:rotate(-6deg);box-shadow:1px 3px #171931}
+.steps>div:nth-child(2) b{background:#ffda60}.steps>div:last-child b{background:#99e0c5}
+.steps p{grid-column:2;font-size:16px;line-height:1.8}
+#play{padding:88px 0;display:grid;grid-template-columns:1.3fr 1fr;gap:6%;align-items:center}
+#play img{width:100%;border:5px solid #fff1cf;border-radius:22px;transform:rotate(-2deg);box-shadow:7px 10px #060920}
+#play p,details p{color:#d3d3e3;font-size:16px}
+#play h2{color:#ffdc6a;margin-bottom:16px}
+#play button{font-size:17px;background:#fff2d3;margin:22px 6px 0 0;padding:10px 16px;box-shadow:0 4px #06091e}
+#play button[aria-pressed=true]{background:#9ce5c7}
+details{border-top:1px solid #34364a;padding:18px 0}summary{cursor:pointer}details p{padding:12px 0}
+footer{margin-top:32px;padding:26px 0 44px;color:#a5a6c3;border-top:1px solid #34364a;font-size:14px}
+@media(max-width:900px){header:before{background-size:cover,cover,cover;background-position:center}header{background:#10122b}.hero{min-height:450px}.steps{gap:16px}.steps>div{grid-template-columns:40px 1fr;gap:8px}.steps p{grid-column:1/-1}#play{grid-template-columns:1fr;gap:46px}}
+@media(max-width:670px){nav{height:64px}nav a{font-size:13px;margin-left:14px}nav a:last-child{display:none}nav strong{font-size:22px}header:before{background:linear-gradient(0deg,#131533 1%,#131533 36%,transparent 68%),url(home.jpg) top center/auto 64% no-repeat}.hero{min-height:552px;justify-content:flex-end;align-items:center;padding:26px 0 44px}.hero h1{font-size:19vw;margin:5px 0 21px}.hero small{text-shadow:0 2px 4px #02051b}.cta{margin-top:20px;gap:14px}.btn{font-size:19px;padding:12px 16px}.cta span{font-size:12px}.paper{padding:40px 0}.paper h2{font-size:clamp(28px,8vw,36px)}.steps{grid-template-columns:1fr;gap:25px}.steps>div{grid-template-columns:46px 1fr;gap:5px 14px}.steps p{grid-column:2}#play{padding:56px 0}footer{font-size:12px}}
+
+#banter{position:relative;isolation:isolate;overflow:hidden;border:4px solid #070b20;border-radius:28px 21px 30px 19px;background:radial-gradient(#ffffff22 1.2px,transparent 1.4px) 0 0/9px 9px,#72cebb;color:#181932;box-shadow:0 7px #080b21;margin-bottom:72px;text-align:center;padding:38px 0 32px}
+#banter small{color:#143c44;display:block;letter-spacing:2px}
+#banter h2{position:relative;display:inline-block;max-width:65%;margin:17px auto 22px;padding:14px 24px 18px;border:4px solid #16162f;border-radius:48% 51% 41% 53%/39% 48% 42% 49%;background:#fff3d5;box-shadow:2px 5px #151832;transform:rotate(-3deg);font:clamp(25px,3.45vw,54px)/1.45 d;white-space:nowrap}
+#banter h2:after{content:'';position:absolute;bottom:-22px;left:10%;width:40px;height:36px;background:#fff3d5;clip-path:polygon(32% 0,100% 0,0 100%);transform:rotate(12deg)}
+#banter em{color:#df402b;font-style:normal;font-size:1.21em}
+#banter p{font:clamp(18px,1.75vw,24px)/1.5 d;margin:0 auto 12px;max-width:60%}
+#banter img{position:absolute;bottom:4%;width:22%;filter:drop-shadow(1px 5px 0 #15303c42);z-index:-1}
+#banter .duck{left:0;transform:rotate(-12deg)}
+#banter .toast{right:0;transform:rotate(9deg)}
+#banter .score{font:700 clamp(14px,1.35vw,22px) Consolas,monospace;position:absolute;bottom:7%;right:11%;transform:translateX(50%) rotate(6deg);background:#20213d;color:#ffbf98;border:2px solid #16162f;padding:3px 12px;border-radius:8px}
+#banter .cast{display:flex;align-items:center;justify-content:center;gap:6px;font:bold 14px system-ui;color:#15414a}
+#banter .cast img{position:static;width:46px;filter:none}
+@media(max-width:850px){#banter{padding:24px 8px 18px;margin-bottom:45px}#banter h2{font-size:clamp(21px,5.35vw,37px);max-width:100%;padding:11px 9px 15px;margin:10px 0 4px}#banter h2:after{bottom:-14px;height:23px;width:25px}#banter img{width:31%;bottom:auto;top:calc(75px + 8vw)}#banter .score{top:calc(66px + 31vw);right:16%;bottom:auto;font-size:14px;padding:1px 8px}#banter p{max-width:100%;margin:calc(29vw - 2px) 0 8px;font-size:17px}#banter .cast{font-size:12px;gap:2px}#banter .cast img{width:32px}#banter small{font-size:11px}}
+nav strong{white-space:nowrap} @media(max-width:380px){nav strong{font-size:18px;gap:5px}nav a{margin-left:6px}} </style>
+<nav><strong><img src="icon.png" width="38" height="38" style="border-radius:10px" alt="">疯狂宿舍</strong><div><a href="#start">怎么联机</a><a href="#play">看牌桌</a><a href="#help">常见问题</a></div></nav>
+<header><section class="hero"><small>CRAZY DORM　 /　 2 – 8 人局域网派对</small><h1>疯狂宿舍</h1><p>宿管走了吗？再来一局。</p><div class="cta"><a class="btn" href="LightsOut-LAN.apk" download><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>下载安卓版</a><span>房主安装就够了<br>舍友扫码加入</span></div></section></header>
+<div class="paper" id="start"><section><small>01　 /　 HOW TO PLAY</small><h2>一台手机开热点，<wbr>全寝室开桌。</h2>
+<div class="steps">
+<div><b>1</b><h3>房主开热点</h3><p>一台安卓手机安装游戏，打开个人热点。也可以大家连同一个 Wi-Fi。</p></div>
+<div><b>2</b><h3>点「叫舍友」</h3><p>房主填好昵称，点「开房间」，选个角色，再点「叫舍友」亮出二维码。</p></div>
+<div><b>3</b><h3>扫码入座</h3><p>舍友连上热点，用相机扫码，在浏览器里打开。人齐了就点「关灯，开始」。</p></div>
+</div></section></div>
+<section id="play"><img id="shot" src="box.jpg" alt="六键电箱选择画面"><div><small>02　 /　 AT THE TABLE</small><h2 id="title">六个键，敢按哪个？</h2><p id="desc">质疑扑克和海盗骰子里，每人一只电箱。六个红键只有一个通电，安全键按下就不会弹起。躲过一次，下次只剩五选一。</p>
+<button aria-pressed="true">六键电箱</button><button aria-pressed="false">3D 牌桌</button><button aria-pressed="false">德州扑克</button></div></section>
+<section id="banter" aria-label="舍友的牌桌对话">
+<small>03　 /　 凌晨 02:17 · 宿舍牌桌</small>
+<img class="duck" src="duck.png" alt="鸭子大吃一惊"><h2>我去，你怎么<em>负10w</em>了！！！</h2><img class="toast" src="toast.png" alt="吐司掏出空钱包"><span class="score">−100,000</span>
+<p>说好输光就睡，谁知道积分能一直往下扣。</p>
+<div class="cast"><img src="tv.png" alt="吃瓜"><img src="tako.png" alt="笑哭"><img src="shroom.png" alt="再来一局">　5 个角色 · 48 种表情 · 12 条快捷语</div>
+</section>
+<section id="help"><details open><summary>断网也能玩吗？</summary><p>可以。安装后，游戏资源和房间都在房主手机里。房主请保持游戏在前台，关掉房间后本局会结束。</p></details><details><summary>苹果手机可以参加吗？</summary><p>房主需要安卓手机。iPhone 可以用 Safari 扫码打开房主的地址，按提示允许访问本地网络。建议使用支持 WebGL 2 的新版浏览器。</p></details><details><summary>扫不到，或连不上怎么办？</summary><p>确认连的是同一个热点，并选择保持连接。试试在浏览器里输入房主显示的完整地址，带上 http:// 和端口 8123。校园网可能隔离设备，建议改用个人热点。</p></details></section>
+<section style="margin-top:36px"><details><summary>角色造型档案 · 2026 年 12 月 25 日</summary><img style="width:100%" src="characters.png" alt="吐司、鸭子、蘑菇、章鱼小丸子和电视机的正面、斜侧面和背面"></details>
+<p style="color:#ffda62;margin:22px 0 8px">© 2026 <a href="https://github.com/Touwa-Er10">@Touwa-Er10</a>　·　未经许可禁止商用</p>
+<p style="font-size:15px">本应用供个人免费游玩。未经权利人书面许可，禁止将应用、代码、角色形象、模型、贴图、表情及图标用于商业用途。权利人保留自行商用与另行授权的权利。第三方内容依各自许可使用。<a style="text-decoration:underline" href="LICENSE.txt">查看完整许可</a></p></section>
+<footer><span>疯狂宿舍　·　局域网版 1.0.2</span><a href="#">回到顶部 ↑</a></footer>
+<script>
+const pic=document.querySelector('#shot'),heading=document.querySelector('#title'),desc=document.querySelector('#desc');
+const pages=[[pic.src,pic.alt,heading.textContent,desc.textContent],['table.jpg','质疑扑克对局画面','今晚，谁最会装？','质疑扑克有「默认」「小心」「小心也没用」，海盗骰子有「默认」「万能一」。还可以玩德州扑克和炸金花。人没到齐可以加电脑，所有输赢只记游戏分数。'],['holdem.jpg','德州扑克加注面板','这手，加到多少？','用加减键每次调整 50 分，也可以拖动滑杆。选好半池、一池或封顶，先看本轮已投和实际要付的分数，再确认。']];
+document.querySelectorAll('button').forEach((b,i,list)=>b.onclick=()=>{[pic.src,pic.alt,heading.textContent,desc.textContent]=pages[i];list.forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+</script></html>
+
+

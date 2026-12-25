@@ -1,0 +1,21 @@
+#electric{inset:0;z-index:5;display:grid;place-items:center;background:#070a1a80;backdrop-filter:blur(2px)}
+#electric:empty,[data-mode=pick] #electric{display:none}
+.breaker{--size:clamp(43px,16vmin,82px);border-radius:19px 25px 17px 23px;border:4px solid #11162d;box-shadow:inset 0 4px #fff1a1,inset 0 -6px #da8122,0 7px #843c25,0 11px #101427,0 22px 36px #04081b80;background:linear-gradient(125deg,#ffde71,#ffb733);padding:12px 20px 16px;text-align:center;color:#161933;animation:boxin .3s ease-out}
+@keyframes boxin{from{transform:scale(.68) rotate(-4deg);opacity:.3}}
+.breaker strong{display:block;font-weight:400;font-size:clamp(18px,5vmin,27px);margin-bottom:6px}
+.breaker strong:before,.breaker strong:after{content:'⊗';color:#995724;margin:0 10px;font:18px sans-serif}
+.six{display:grid;grid-template-columns:repeat(3,var(--size));justify-content:center;gap:calc(.27 * var(--size)) calc(.4 * var(--size));background:#313449;border-radius:12px;border:3px solid #171a32;padding:calc(.23 * var(--size)) calc(.43 * var(--size));box-shadow:inset 0 4px #161b30,0 2px #ffea92}
+.six button{padding:0;width:var(--size);height:var(--size);min-height:0;border:3px solid #271924;border-radius:50%;background:radial-gradient(ellipse at 40% 18%,#ffb58a 4%,#ff6544 18%,#ef382d 70%);box-shadow:inset 0 3px #ffae70,0 5px #941b25,0 7px 0 3px #0a1024;opacity:1;color:#fff1cb;font:bold calc(.46 * var(--size)) Georgia;text-shadow:1px 2px #8a1a27;transform:translateY(-3px)}
+.six button:enabled{cursor:pointer}
+.six button.down,.six button:active{background:#202539;color:#818395;box-shadow:inset 0 3px #0b1024,0 2px #616278;text-shadow:none;transform:translateY(3px)}
+.six button.safe,.six button.zap{color:white;background:#22886d;box-shadow:0 0 0 4px #aaffc3}
+.six button.zap{background:#188edd;box-shadow:0 0 0 4px white,0 0 24px cyan}
+.meter{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:clamp(16px,4vmin,22px)}
+.meter span{font-size:14px}
+.drum i{border-radius:3px;background:#f45534}
+#bar{z-index:6}
+@media(max-height:330px){.breaker{padding:6px 15px 9px}.meter{margin-top:3px}}
+.six button{display:grid;place-items:center;line-height:1;font-variant-numeric:lining-nums tabular-nums}
+.six button svg{display:block;width:100%;height:100%;overflow:visible}
+.six button text{fill:currentColor;font:bold 47px Arial,sans-serif;text-anchor:middle;dominant-baseline:central}
+

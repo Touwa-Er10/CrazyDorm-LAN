@@ -1,0 +1,14 @@
+{
+  "name": "lights-out",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild client/main.js --bundle --minify --format=iife --target=chrome80,safari15 --outfile=web/app.js"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

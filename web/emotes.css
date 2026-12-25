@@ -1,0 +1,54 @@
+/* 表情系统 */
+.emoLayer { inset: 0; pointer-events: none; z-index: 7; overflow: hidden; }
+.emoPic { position: relative; width: 100%; padding-top: 100%; }
+.emoPic canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.emoBig { position: absolute; left: 0; top: 0; filter: drop-shadow(0 5px 6px #04081b90); }
+.emoBig .emoPic { transform-origin: 50% 88%; }
+.emoBig canvas + canvas { animation: emoBoil .36s steps(1) infinite; }
+.emoName { position: absolute; left: 50%; bottom: -23px; transform: translateX(-50%); padding: 0 11px; white-space: nowrap; font-size: 17px; line-height: 25px; color: #26223e; background: #fff8e8; border: 2.5px solid #26223e; border-radius: 13px 16px 12px 15px; }
+.emoSay { position: absolute; left: 0; top: 0; padding: 4px 15px; white-space: nowrap; font-size: 22px; color: #26223e; background: #fff8e8; border: 3px solid #26223e; border-radius: 20px 17px 21px 16px; box-shadow: 0 4px 0 #04081b80; }
+.emoSay::before { content: ''; position: absolute; left: 50%; top: -9px; width: 13px; height: 13px; margin-left: -7px; background: #fff8e8; border: 3px solid #26223e; border-right: 0; border-bottom: 0; transform: rotate(45deg); }
+.emoSay.me { left: max(12px, env(safe-area-inset-left)); top: auto; bottom: 116px; }
+.emoSay.me::before { left: 28px; top: auto; bottom: -9px; margin: 0; transform: rotate(-135deg); }
+#mine .talk { padding-left: 62px; white-space: nowrap; } /* 给左下角的小脸让位 */
+.emoOpen { position: absolute; z-index: 6; left: max(12px, env(safe-area-inset-left)); bottom: 50px; width: 58px; height: 58px; min-height: 0; padding: 0; background: none; border: 0; box-shadow: none; filter: drop-shadow(0 3px 3px #04081baa); transition: opacity .2s; }
+.emoOpen canvas { display: block; width: 100%; height: 100%; }
+.emoOpen.rest { opacity: .45; }
+.emoPanel:empty { display: none; }
+.emoPanel { inset: 0; z-index: 8; pointer-events: none; }
+.emoBack { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: auto; }
+.emoBox { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: 12px; width: 440px; max-width: calc(100% - 24px); pointer-events: auto; padding: 9px; background: #171b3df5; border: 3px solid #0a0d22; border-radius: 20px 16px 22px 17px; box-shadow: 0 6px 0 #0a0d2299; animation: emoUp .16s ease-out; }
+.emoTabs { display: flex; margin-bottom: 7px; }
+.emoTabs .emoTab { flex: 1; min-width: 0; min-height: 44px; padding: 0; margin: 0 1.5px; font-size: 17px; white-space: nowrap; color: #efe4c8; background: #2b3161; border: 0; box-shadow: none; border-radius: 13px 11px 14px 12px; }
+.emoTabs .emoTab.on { color: #26223e; background: #ffcf5a; }
+.emoGrid { display: grid; grid-template-columns: repeat(4, 1fr); grid-gap: 5px; }
+.emoGrid .emoItem { display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; padding: 3px 0 4px; font-size: 15px; line-height: 1.15; color: #fff6e0; background: #232855; border: 0; box-shadow: none; border-radius: 14px 12px 15px 11px; }
+.emoSays { display: grid; grid-template-columns: repeat(3, 1fr); grid-gap: 6px; }
+.emoSays .emoItem { min-width: 0; min-height: 48px; padding: 0 2px; font-size: 16px; white-space: nowrap; color: #26223e; background: #fff8e8; border: 0; box-shadow: none; border-radius: 14px 12px 15px 11px; }
+.emoGrid .emoItem:active { background: #3a4282; }
+.emoGrid .emoPic { width: min(100%, 24vmin); padding-top: min(100%, 24vmin); max-width: 96px; max-height: 96px; }
+@keyframes emoBoil { 0% { opacity: 0; } 50% { opacity: 1; } }
+@keyframes emoUp { from { transform: translateY(14px); opacity: .3; } }
+@keyframes emoPop { 0% { transform: scale(.2); } 60% { transform: scale(1.12); } 100% { transform: none; } }
+@keyframes emoShake { 25% { transform: translateX(-4%) rotate(-3deg); } 75% { transform: translateX(4%) rotate(3deg); } }
+@keyframes emoShiver { 25% { transform: translateX(-1.6%); } 75% { transform: translateX(1.6%); } }
+@keyframes emoGiggle { 50% { transform: translateY(-5%) scale(1.03, .97); } }
+@keyframes emoBounce { 50% { transform: translateY(-9%) scale(.97, 1.04); } }
+@keyframes emoTilt { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(6deg); } }
+@keyframes emoNod { 50% { transform: translateY(4%) scale(1.03, .95); } }
+@keyframes emoSway { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+@keyframes emoDrop { from { transform: translateY(-60%); } 55% { transform: scale(1.08, .88); } to { transform: none; } }
+@keyframes emoBreathe { 50% { transform: scale(1.03, .96); } }
+.emoBig .emoPic { animation: emoPop .26s ease-out; }
+.emoBig .shake { animation: emoPop .22s ease-out, emoShake .16s linear .22s 6; }
+.emoBig .shiver { animation: emoPop .22s ease-out, emoShiver .09s linear .22s infinite; }
+.emoBig .giggle { animation: emoPop .22s ease-out, emoGiggle .22s ease-in-out .22s infinite; }
+.emoBig .clap { animation: emoPop .22s ease-out, emoGiggle .28s ease-in-out .22s infinite; }
+.emoBig .bounce { animation: emoPop .22s ease-out, emoBounce .5s ease-in-out .22s infinite; }
+.emoBig .tilt { animation: emoPop .22s ease-out, emoTilt 1.5s ease-in-out .22s infinite; }
+.emoBig .wave { animation: emoPop .22s ease-out, emoTilt .7s ease-in-out .22s infinite; }
+.emoBig .nod { animation: emoPop .22s ease-out, emoNod .6s ease-in-out .22s infinite; }
+.emoBig .sway { animation: emoPop .22s ease-out, emoSway 1.1s ease-in-out .22s infinite; }
+.emoBig .drop { animation: emoDrop .45s ease-out; }
+.emoBig .breathe { animation: emoPop .22s ease-out, emoBreathe 1.3s ease-in-out .22s infinite; }
+@media (prefers-reduced-motion: reduce) { .emoBox, .emoBig .emoPic, .emoBig canvas + canvas { animation: none; } }
