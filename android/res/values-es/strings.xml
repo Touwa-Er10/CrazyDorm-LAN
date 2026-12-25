@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Residencia Loca</string>
+    <string name="join_failed">No se pudo conectar con el anfitrión. Revisa el punto de acceso y la dirección</string>
+    <string name="host_failed">No se pudo abrir la sala. Comprueba si el puerto 8123 está en uso</string>
+    <string name="leave_table">¿Dejar la mesa?</string>
+    <string name="close_room">¿Cerrar la sala? Todos se desconectarán.</string>
+    <string name="keep_playing">Seguir jugando</string>
+    <string name="go_home">Inicio</string>
+</resources>

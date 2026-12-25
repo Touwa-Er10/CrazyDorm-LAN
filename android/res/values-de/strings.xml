@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Irres Wohnheim</string>
+    <string name="join_failed">Host nicht erreichbar. Prüf Hotspot und Adresse</string>
+    <string name="host_failed">Raum konnte nicht geöffnet werden. Prüf, ob Port 8123 belegt ist</string>
+    <string name="leave_table">Tisch verlassen?</string>
+    <string name="close_room">Raum schließen? Alle werden getrennt.</string>
+    <string name="keep_playing">Weiterspielen</string>
+    <string name="go_home">Startseite</string>
+</resources>

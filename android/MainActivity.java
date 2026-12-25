@@ -1,6 +1,7 @@
 package com.dorm.lightsout.lan;
 
 import android.app.*;
+import android.content.res.*;
 import android.net.Uri;
 import android.os.*;
 import android.view.*;
@@ -51,7 +52,7 @@ public class MainActivity extends Activity {
             }
             public void onReceivedError(WebView v,WebResourceRequest r,WebResourceError e){
                 if(!local && r.isForMainFrame() && view==v) {
-                    Toast.makeText(MainActivity.this,"没连上房主，请检查热点和地址",Toast.LENGTH_LONG).show();
+                    Toast.makeText(MainActivity.this,text("join_failed"),Toast.LENGTH_LONG).show();
                     v.post(()->{if(v==view)home();});
                 }
             }
@@ -59,6 +60,20 @@ public class MainActivity extends Activity {
         setContentView(w);
         if(old!=null){old.stopLoading();old.destroy();}
         w.loadUrl(url);
+    }
+    /** 玩家在首页选的语言；没选过是空的，跟着手机走 */
+    private String lang() { return getPreferences(MODE_PRIVATE).getString("lang",""); }
+    private String langParam() { return lang().isEmpty()?"":"&lang="+lang(); }
+    private String text(String name) {
+        Configuration c=new Configuration(getResources().getConfiguration());
+        if(!lang().isEmpty())c.setLocale(Locale.forLanguageTag(lang()));
+        Resources r=createConfigurationContext(c).getResources();
+        return r.getString(r.getIdentifier(name,"string",getPackageName()));
+    }
+    private void setLang(String code) {
+        if(!code.matches("[a-zA-Z-]{2,8}"))return;
+        getPreferences(MODE_PRIVATE).edit().putString("lang",code).apply();
+        runOnUiThread(()->view.loadUrl(view.getUrl()));
     }
     static boolean privateIP(InetAddress a) {
         return a instanceof Inet4Address && a.isSiteLocalAddress();
@@ -78,6 +93,7 @@ public class MainActivity extends Activity {
         return new JSONArray(list);
     }
     public class Host {
+        @JavascriptInterface public void lang(String code){setLang(code);}
         @JavascriptInterface public String addresses(){return addressesNow().toString();}
         @JavascriptInterface public void vibrate(String pattern){
             Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);
@@ -86,6 +102,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void home(){runOnUiThread(MainActivity.this::home);}
     }
     public class Launcher {
+        @JavascriptInterface public void lang(String code){setLang(code);}
         @JavascriptInterface public void host(String name){
             runOnUiThread(()->{
                 if(!atHome)return;
@@ -100,9 +117,9 @@ public class MainActivity extends Activity {
                     },PORT);
                     server.start();
                     getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                    open("http://127.0.0.1:"+PORT+"/?key="+key+"&name="+Uri.encode(name),false);
+                    open("http://127.0.0.1:"+PORT+"/?key="+key+"&name="+Uri.encode(name)+langParam(),false);
                 }catch(IOException e){
-                    Toast.makeText(MainActivity.this,"开房失败，请检查 8123 端口是否被占用",Toast.LENGTH_LONG).show();
+                    Toast.makeText(MainActivity.this,text("host_failed"),Toast.LENGTH_LONG).show();
                 }
             });
         }
@@ -111,14 +128,14 @@ public class MainActivity extends Activity {
             try{
                 InetAddress a=InetAddress.getByName(ip);
                 if(!privateIP(a) || !ip.equals(a.getHostAddress()))return;
-                runOnUiThread(()->{if(atHome)open("http://"+ip+":"+PORT+"/?name="+Uri.encode(name),false);});
+                runOnUiThread(()->{if(atHome)open("http://"+ip+":"+PORT+"/?app=1&name="+Uri.encode(name)+langParam(),false);});
             }catch(IOException ignored){}
         }
     }
     @Override public void onBackPressed(){
         if(atHome){finish();return;}
-        new AlertDialog.Builder(this).setMessage(server==null?"离开牌桌？":"关闭房间？所有玩家会断开连接。")
-            .setNegativeButton("继续玩",null).setPositiveButton("回首页",(d,i)->home()).show();
+        new AlertDialog.Builder(this).setMessage(text(server==null?"leave_table":"close_room"))
+            .setNegativeButton(text("keep_playing"),null).setPositiveButton(text("go_home"),(d,i)->home()).show();
     }
     @Override public void onWindowFocusChanged(boolean f){super.onWindowFocusChanged(f);if(f)getWindow().getDecorView().setSystemUiVisibility(5894);}
     @Override protected void onPause(){view.onPause();super.onPause();}

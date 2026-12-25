@@ -10,19 +10,19 @@ export function compareBox(list, nameOf) {
   const order = [...list].sort((a, b) => b.win - a.win || b.value - a.value), top = order[0];
   const wins = order.filter(x => x.win), next = order.find(x => !x.win && x.value <= top.value);
   let why = '', key = -1;
-  if (wins.length > 1) why = '一样大，平分';
-  else if (next && next.value === top.value) why = '一样大，主动比的人输';
-  else if (next && next.name !== top.name) why = `${top.name}大过${next.name}`;
+  if (wins.length > 1) why = tr('一样大，平分');
+  else if (next && next.value === top.value) why = tr('一样大，主动比的人输');
+  else if (next && next.name !== top.name) why = tr('{0}大过{1}', tr(top.name), tr(next.name));
   else if (next) {
     key = top.best.findIndex((c, i) => c[0] !== next.best[i][0]);
-    why = `都是${top.name}，${face(top.best[key])} 大过 ${face(next.best[key])}`;
+    why = tr('都是{0}，{1} 大过 {2}', tr(top.name), face(top.best[key]), face(next.best[key]));
   }
   let place = 0, count = 0;
   const rows = order.map((x, i) => {
     // 牌比赢家大却没赢，只可能是先跟别人比输了，不排名次
     const early = x.value > top.value;
     if (!early) { count++; if (!i || x.value !== order[i - 1].value || x.win !== order[i - 1].win) place = count; }
-    return h('div', { class: 'line' + (x.win ? ' top' : '') }, h('span', null, early ? '–' : place), h('b', null, nameOf(x.id)), h('span', null, early ? '先比输了' : x.text), cards(x.best, x === top || x === next ? key : -1));
+    return h('div', { class: 'line' + (x.win ? ' top' : '') }, h('span', null, early ? '–' : place), h('b', null, nameOf(x.id)), h('span', null, early ? tr('先比输了') : trServer(x.text)), cards(x.best, x === top || x === next ? key : -1));
   });
   return why ? [...rows, h('p', null, why)] : rows;
 }
@@ -32,6 +32,6 @@ const CHART = {
   GOLDEN: [['豹子', '8s 8h 8d'], ['同花顺', '7h 6h 5h'], ['金花', 'Kd 9d 4d'], ['顺子', '9s 8h 7d'], ['对子', 'Qs Qh 5d'], ['单张', 'As Jh 6d']],
 };
 export function chartRows(mode, now) {
-  return [h('div', { class: 'chart' }, CHART[mode].map(([name, list], i) => h('div', { class: name === now ? 'now' : '' }, h('span', null, i + 1), h('b', null, name + (name === now ? '（你）' : '')), cards(list.split(' '))))),
-    h('p', null, `牌型一样就从最大的一张开始比，点数从大到小是 A K Q J 10 到 2，花色不分大小。${mode === 'HOLDEM' ? '桌上加手里一共七张，只算最大的五张。' : 'A23 是最小的顺子。'}`)];
+  return [h('div', { class: 'chart' }, CHART[mode].map(([name, list], i) => h('div', { class: name === now ? 'now' : '' }, h('span', null, i + 1), h('b', null, tr(name) + (name === now ? tr('（你）') : '')), cards(list.split(' '))))),
+    h('p', null, tr('牌型一样就从最大的一张开始比，点数从大到小是 A K Q J 10 到 2，花色不分大小。') + (mode === 'HOLDEM' ? tr('桌上加手里一共七张，只算最大的五张。') : tr('A23 是最小的顺子。')))];
 }

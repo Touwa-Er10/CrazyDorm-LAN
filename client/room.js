@@ -82,8 +82,8 @@ export function buildRoom(scene) {
   sign(scene, night, 1.25, 1.55, [-1.95, 2.65, BACK + 0.02], 0).material.uniforms.uGlow.value = 0.55;
   sign(scene, poster(300, 380, (g, w, h) => {
     g.fillStyle = '#fff6dc'; g.fillRect(0, 0, w, h); scribble(g, [[8, 8], [w - 8, 8], [w - 8, h - 8], [8, h - 8], [8, 8]], 6, '#e8543a');
-    g.fillStyle = '#e8543a'; g.font = '54px Doodle'; g.fillText('宿舍守则', w / 2, 74);
-    g.fillStyle = '#2a2536'; g.font = '32px Doodle'; ['十一点熄灯', '不许串门', '不许打牌', '不许骗人'].forEach((t, i) => g.fillText(t, w / 2, 140 + i * 58));
+    g.fillStyle = '#e8543a'; g.font = '54px Doodle'; g.fillText(tr('宿舍守则'), w / 2, 74, w - 40);
+    g.fillStyle = '#2a2536'; g.font = '32px Doodle'; ['十一点熄灯', '不许串门', '不许打牌', '不许骗人'].forEach((t, i) => g.fillText(tr(t), w / 2, 140 + i * 58, w - 40));
     scribble(g, [[70, 246], [230, 240]], 5, '#e8543a'); scribble(g, [[70, 304], [232, 300]], 5, '#e8543a');
   }), 0.95, 1.2, [1.75, 2.35, BACK + 0.02], 0, -0.04);
 

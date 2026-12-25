@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dortoir en folie</string>
+    <string name="join_failed">Hôte injoignable. Vérifie le partage de connexion et l\'adresse</string>
+    <string name="host_failed">Impossible d\'ouvrir le salon. Vérifie si le port 8123 est déjà utilisé</string>
+    <string name="leave_table">Quitter la table ?</string>
+    <string name="close_room">Fermer le salon ? Tout le monde sera déconnecté.</string>
+    <string name="keep_playing">Continuer</string>
+    <string name="go_home">Accueil</string>
+</resources>

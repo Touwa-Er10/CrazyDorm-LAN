@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">瘋狂宿舍</string>
+    <string name="join_failed">沒連上房主，請檢查熱點和地址</string>
+    <string name="host_failed">開房失敗，請檢查 8123 連接埠是否被佔用</string>
+    <string name="leave_table">離開牌桌？</string>
+    <string name="close_room">關閉房間？所有玩家會斷開連線。</string>
+    <string name="keep_playing">繼續玩</string>
+    <string name="go_home">回首頁</string>
+</resources>

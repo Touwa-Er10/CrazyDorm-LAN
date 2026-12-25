@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Безумная общага</string>
+    <string name="join_failed">Нет связи с хостом. Проверь точку доступа и адрес</string>
+    <string name="host_failed">Не удалось открыть комнату. Проверь, не занят ли порт 8123</string>
+    <string name="leave_table">Уйти из-за стола?</string>
+    <string name="close_room">Закрыть комнату? Все игроки отключатся.</string>
+    <string name="keep_playing">Играть дальше</string>
+    <string name="go_home">На главную</string>
+</resources>

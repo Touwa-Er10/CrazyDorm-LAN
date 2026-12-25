@@ -18,12 +18,12 @@ export function showBox(s,ui,send) {
     btn.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="50">'+k+'</text></svg>';
     return btn;
   });
-  const title=result ? (s.auto?'超时 · ':'')+ui.name(p.id)+'按了 '+s.key+' 号' :
-    mine?'轮到你了，选一个键': '等'+p.name+'选一个键';
+  const title=result ? (s.auto?tr('超时 · '):'')+tr('{0}按了 {1} 号',ui.name(p.id),s.key) :
+    mine?tr('轮到你了，选一个键'): tr('等{0}选一个键',p.name);
   root.append(h('div',{class:'breaker'},
     h('strong',null,title),h('div',{class:'six'},...buttons),
-    h('div',{class:'meter'},result?(s.shocked?'触电！':'安全！'):'⚡  通电概率  1 / '+remaining,
-    h('span',null,result?'已按下':'15 秒后代按'))));
+    h('div',{class:'meter'},result?(s.shocked?tr('触电！'):tr('安全！')):'⚡  '+tr('通电概率')+'  1 / '+remaining,
+    h('span',null,result?tr('已按下'):tr('15 秒后代按')))));
   // 用实际字形的墨迹框校正不同系统字体的基线和左右留白。
   const g=document.createElement('canvas').getContext('2d');
   g.font='bold 47px Arial,sans-serif';
@@ -74,7 +74,7 @@ function bones(c){
 export function reaction(T,seat,s){
   const a=seat.actor,root=seat.root,who=T.ui.name(s.chooser);
   if(!s.shocked){
-    T.ui.say(who+'按了 '+s.key+' 号，安全！','ok',1.7);
+    T.ui.say(tr('{0}按了 {1} 号，安全！',who,s.key),'ok',1.7);
     const rest=a.hands[1].clone();
     const drop=decal(root,V(-.44,1.82,.4),.26,.36,c=>{
       c.fillStyle='#7cecff';c.beginPath();c.moveTo(128,10);c.bezierCurveTo(-110,311,366,311,128,10);c.fill();
@@ -82,7 +82,7 @@ export function reaction(T,seat,s){
     run(1.5,t=>{a.nod=.21*Math.sin(t*Math.PI);a.hands[1].lerpVectors(rest,V(.28-.6*t,1.52,.56),Math.sin(t*Math.PI));drop.position.y=1.82-t*.5;drop.material.opacity=1-t;},{done:drop.free});
     return;
   }
-  T.ui.say(who+'按了 '+s.key+' 号，触电出局！','bad',2);
+  T.ui.say(tr('{0}按了 {1} 号，触电出局！',who,s.key),'bad',2);
   T.ui.buzz([120,70,140]);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!reduced) T.camera.userData.shake=.66;

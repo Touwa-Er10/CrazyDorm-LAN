@@ -139,8 +139,8 @@ export class Table {
     this.sign.rotation.set(-0.2, Math.PI, 0);
     if (quick) { this.sign.rotation.y = 0; this.handUp = true; return; }
     run(0.55, t => { this.sign.rotation.y = Math.PI * (1 - t); this.sign.position.y = TABLE_Y + 0.32 + Math.sin(t * Math.PI) * 0.35; }, { delay: t0 });
-    later(t0 + 0.3, () => this.ui.say(`这轮的真牌是 ${s.table}`, '', 1.4));
-    if (s.hand.length) later(t0 + 0.5, () => { if (!this.handUp) this.ui.hint('点一下牌，拿起来看'); });
+    later(t0 + 0.3, () => this.ui.say(tr('这轮的真牌是 {0}', s.table), '', 1.4));
+    if (s.hand.length) later(t0 + 0.5, () => { if (!this.handUp) this.ui.hint(tr('点一下牌，拿起来看')); });
     later(t0 + 2.3, () => this.lift(true)); // 忘了点也会自动拿起来
   }
   giveCard(seat, i, n, delay, quick) {
@@ -209,7 +209,7 @@ export class Table {
       m.userData.up = -0.5;
       run(0.5, t => { m.userData.up = -0.5 * (1 - t); m.userData.spin = (1 - t) * 6; }, { delay: 1.1 + i * 0.07, e: ease.back });
     });
-    if (!quick) this.ui.say('摇骰子', '', 1);
+    if (!quick) this.ui.say(tr('摇骰子'), '', 1);
   }
   addCup(id, quick) {
     const seat = this.seats.get(id), pos = this.spot(id, 0.95);
@@ -254,7 +254,7 @@ export class Table {
     }
     this.last = [];
     for (let i = 0; i < n; i++) this.toPile(from[i] || DECK, i, n, false);
-    this.ui.bubble(by, `${n} 张 ${s.table}`);
+    this.ui.bubble(by, tr('{0} 张 {1}', n, s.table));
   }
   toPile(from, i, n, quick) {
     const c = new Card('back'), k = this.pile.length;
@@ -284,7 +284,7 @@ export class Table {
   }
   reveal(s, quick) {
     const r = s.reveal, spot = r.kind.startsWith('spot');
-    if (!quick) { this.ui.bubble(r.caller, spot ? '正好！' : '骗子！', true); this.point(r.caller, r.accused); }
+    if (!quick) { this.ui.bubble(r.caller, spot ? tr('正好！') : tr('骗子！'), true); this.point(r.caller, r.accused); }
     if (s.dice) return this.revealDice(s, quick);
     this.stow = 0.3; // 手牌让开一点，但不翻过去
     later(quick ? 0 : 0.7, () => this.shot('pile'));
@@ -294,7 +294,7 @@ export class Table {
       const from = c.position.clone(), q0 = c.quaternion.clone(), to = V((i - (n - 1) / 2) * 0.52 + 0.3, TABLE_Y + 0.5, 0.55), q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.65, 0, 0));
       run(0.5, t => { c.position.lerpVectors(from, to, t); c.position.y += Math.sin(t * Math.PI) * 0.15; c.quaternion.slerpQuaternions(q0, q1, t); c.scale.setScalar(0.8 + 0.5 * t); }, { delay: t0 + i * 0.5, e: ease.io });
     });
-    const text = { lie: ['假的！', 'bad'], truth: ['真的…', 'ok'], devil: ['恶魔牌！', 'bad'], chaos: ['混乱牌！', 'bad'], master: ['主人牌！', 'bad'] }[r.kind];
+    const text = { lie: [tr('假的！'), 'bad'], truth: [tr('真的…'), 'ok'], devil: [tr('恶魔牌！'), 'bad'], chaos: [tr('混乱牌！'), 'bad'], master: [tr('主人牌！'), 'bad'] }[r.kind];
     later(t0 + n * 0.5 + 0.25, () => { this.ui.say(text[0], text[1], 1.9); this.shock(r.kind === 'truth' ? r.caller : r.accused); });
   }
   shock(id) {
@@ -320,8 +320,8 @@ export class Table {
         if (hit) run(0.4, t => { m.position.y = TABLE_Y + 0.12 + Math.sin(t * Math.PI) * 0.3; }, { delay: quick ? 0 : 2.1 + j * 0.12 + i * 0.03 });
       });
     });
-    const text = { lie: ['吹牛！', 'bad'], truth: ['真有这么多…', 'ok'], spot_ok: ['真的正好！', 'ok'], spot_bad: ['不是正好…', 'bad'] }[s.reveal.kind];
-    later(quick ? 0 : 3.1, () => this.ui.say(`一共 ${s.actual} 个，${text[0]}`, text[1], 2.1));
+    const text = { lie: [tr('吹牛！'), 'bad'], truth: [tr('真有这么多…'), 'ok'], spot_ok: [tr('真的正好！'), 'ok'], spot_bad: [tr('不是正好…'), 'bad'] }[s.reveal.kind];
+    later(quick ? 0 : 3.1, () => this.ui.say(tr('一共 {0} 个，{1}', s.actual, text[0]), text[1], 2.1));
   }
 
   verdict(s) {
@@ -366,7 +366,7 @@ export class Table {
     this.shot('ghost');
     const seat = this.seats.get(s.winner);
     if (seat) { this.shot('one', seat.root.position); this.cheer = seat; }
-    this.ui.say(s.standings ? `${this.ui.name(s.winner)}是大赢家` : s.winner ? (s.winner === s.you ? '你活到了最后！' : `${this.ui.name(s.winner)}活到了最后`) : '一个都没剩', s.winner ? 'ok' : 'bad', 4);
+    this.ui.say(s.standings ? tr('{0}是大赢家', this.ui.name(s.winner)) : s.winner ? (s.winner === s.you ? tr('你活到了最后！') : tr('{0}活到了最后', this.ui.name(s.winner))) : tr('一个都没剩'), s.winner ? 'ok' : 'bad', 4);
   }
 
   // ================= 每帧 =================

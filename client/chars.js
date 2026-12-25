@@ -4,11 +4,11 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export const CHARS = [
-  { id: 'toast', name: '吐司', suit: '#ffcf3d', line: '边边不许切' },
-  { id: 'duck', name: '鸭子', suit: '#ff9fd0', line: '嘴硬，但是真的' },
-  { id: 'shroom', name: '蘑菇', suit: '#8fd66a', line: '长在下铺' },
-  { id: 'tako', name: '章鱼小丸子', suit: '#49b3f2', line: '外脆里也慌' },
-  { id: 'tv', name: '电视机', suit: '#ff7a59', line: '没信号，别问' },
+  { id: 'toast', name: tr('吐司'), suit: '#ffcf3d', line: tr('边边不许切') },
+  { id: 'duck', name: tr('鸭子'), suit: '#ff9fd0', line: tr('嘴硬，但是真的') },
+  { id: 'shroom', name: tr('蘑菇'), suit: '#8fd66a', line: tr('长在下铺') },
+  { id: 'tako', name: tr('章鱼小丸子'), suit: '#49b3f2', line: tr('外脆里也慌') },
+  { id: 'tv', name: tr('电视机'), suit: '#ff7a59', line: tr('没信号，别问') },
 ];
 export const charOf = id => CHARS.find(c => c.id === id) || CHARS[0];
 

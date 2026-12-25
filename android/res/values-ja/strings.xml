@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">クレイジー寮</string>
+    <string name="join_failed">ホストに接続できません。テザリングとアドレスを確認してください</string>
+    <string name="host_failed">部屋を作れません。ポート8123が使用中でないか確認してください</string>
+    <string name="leave_table">テーブルを離れますか？</string>
+    <string name="close_room">部屋を閉じますか？全員の接続が切れます。</string>
+    <string name="keep_playing">続ける</string>
+    <string name="go_home">ホームへ</string>
+</resources>

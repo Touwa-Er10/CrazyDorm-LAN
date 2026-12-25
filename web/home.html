@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>疯狂宿舍 · 局域网</title>
+<title data-t>疯狂宿舍 · 局域网</title>
 <style>
 @font-face{font-family:d;src:url(font.woff2)}
 *{box-sizing:border-box}body{margin:0;background:#10142f;color:#fff1cc;font:18px d,sans-serif;display:flex;align-items:center;min-height:100vh}
@@ -12,10 +12,12 @@ input{background:#fff7df;text-align:center;font-size:17px}button:active{transfor
 @media(orientation:portrait){.hero{background:linear-gradient(transparent 21%,#10142f 52%),url(art/home.jpg) top center/auto 51% no-repeat}main{width:86%;margin:32vh auto 0}h1{font-size:clamp(52px,15vw,80px)}button{min-height:54px}}
 @media(max-height:395px){h1{font-size:40px;margin-bottom:8px}main{padding:8px 0}button,input{min-height:41px;padding:6px;margin:4px 0}p{font-size:13px;margin:8px 0 0}}
 </style>
+<link rel="stylesheet" href="lang.css">
 <div class="hero"></div><main>
-<small>局域网版　/　2 – 8 人</small><h1>疯狂宿舍</h1>
-<input id="nick" maxlength="8" placeholder="你的昵称" aria-label="你的昵称">
-<input id="addr" hidden inputmode="decimal" placeholder="例如 192.168.43.1" aria-label="房主地址">
-<button id="create">开房间</button><button id="guest">加入房间</button>
-<p id="tip" role="status">先开手机热点，或连上同一个 Wi-Fi。<br>舍友扫码就能玩，不用安装。</p><div style="margin-top:10px;font:12px/1.5 sans-serif;color:#ffe9af">© 2026 @Touwa-Er10 · 未经许可禁止商用</div></main>
+<small data-t>局域网版　/　2 – 8 人</small><h1 data-t>疯狂宿舍</h1>
+<input id="nick" data-t maxlength="8" placeholder="你的昵称" aria-label="你的昵称">
+<input id="addr" data-t hidden inputmode="decimal" placeholder="例如 192.168.43.1" aria-label="房主地址">
+<button id="create" data-t>开房间</button><button id="guest" data-t>加入房间</button>
+<p id="tip" role="status"><span data-t>先开手机热点，或连上同一个 Wi-Fi。</span><br><span data-t>舍友扫码就能玩，不用安装。</span></p><div style="margin-top:10px;font:12px/1.5 sans-serif;color:#ffe9af">© 2026 @Touwa-Er10 · <span data-t>未经许可禁止商用</span></div></main>
+<script src="i18n.js"></script>
 <script src="home.js"></script></html>

@@ -58,8 +58,8 @@ function poker(g, kind, w, h) {
   g.fillStyle = c; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `${text === '10' ? 92 : 112}px Doodle`; g.fillText(text, 62, 74);
   suit(g, k, 60, 156, 27, c);
 }
-const LABEL = { K: 'K', Q: 'Q', A: 'A', J: '王', D: '魔', C: '乱', M: '主' };
-export const CARD_NAME = { J: '王，当什么都行', D: '恶魔牌，只能单出', C: '混乱牌', M: '主人牌' };
+const LABEL = { K: 'K', Q: 'Q', A: 'A', J: tr('王'), D: tr('魔'), C: tr('乱'), M: tr('主') };
+export const CARD_NAME = { J: tr('王，当什么都行'), D: tr('恶魔牌，只能单出'), C: tr('混乱牌'), M: tr('主人牌') };
 const COLOR = { K: '#c98a10', Q: '#d8417e', A: '#2a7fd0', J: '#7a4fd6', D: '#c2272d', C: '#e8543a', M: '#7a4fd6' };
 
 function fill(g, p, c) { g.fillStyle = c; g.beginPath(); p.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.closePath(); g.fill(); }

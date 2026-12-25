@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Crazy Dorm</string>
+    <string name="join_failed">Couldn\'t reach the host. Check the hotspot and address</string>
+    <string name="host_failed">Couldn\'t open the room. Check whether port 8123 is in use</string>
+    <string name="leave_table">Leave the table?</string>
+    <string name="close_room">Close the room? Everyone will be disconnected.</string>
+    <string name="keep_playing">Keep playing</string>
+    <string name="go_home">Home</string>
+</resources>

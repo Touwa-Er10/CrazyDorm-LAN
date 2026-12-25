@@ -35,7 +35,7 @@ function stack(n) {
 }
 function button() {
   const m = new Kit().cyl(0.1, 0.1, 0.04, '#fffaf0', [0, 0.02, 0], [0, 0, 0], 20).mesh({ gap: 0, glow: 0.15 }, 1.8);
-  const face = new THREE.Mesh(paint(new THREE.PlaneGeometry(0.17, 0.17), '#ffffff'), crayonMat({ gap: -0.1, glow: 0.2, cut: 0.4, map: canvasTexture(96, 96, g => { g.fillStyle = '#d8417e'; g.font = '66px Doodle'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('庄', 48, 50); scribble(g, ring(48, 48, 43), 4, '#d8417e', 1, 1); }) }));
+  const face = new THREE.Mesh(paint(new THREE.PlaneGeometry(0.17, 0.17), '#ffffff'), crayonMat({ gap: -0.1, glow: 0.2, cut: 0.4, map: canvasTexture(96, 96, g => { g.fillStyle = '#d8417e'; g.font = '66px Doodle'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(tr('庄'), 48, 50); scribble(g, ring(48, 48, 43), 4, '#d8417e', 1, 1); }) }));
   face.rotation.x = -Math.PI / 2;
   face.position.y = 0.044;
   m.add(face);
@@ -134,7 +134,7 @@ export class Money {
   }
   act(s, a) {
     const T = this.t, m = s.m, ui = T.ui, seat = T.seats.get(a.id), gold = s.mode === 'GOLDEN';
-    const text = { check: '过', call: `跟 ${num(a.n)}`, raise: gold ? `加注 ${num(a.n)}` : `加到 ${num(a.n)}`, cap: `封顶！${num(a.n)}`, fold: '不要了', look: '看牌了', duel: `比牌 ${num(a.n)}` }[a.k];
+    const text = { check: tr('过'), call: tr('跟 {0}', num(a.n)), raise: tr(gold ? '加注 {0}' : '加到 {0}', num(a.n)), cap: tr('封顶！{0}', num(a.n)), fold: tr('不要了'), look: tr('看牌了'), duel: tr('比牌 {0}', num(a.n)) }[a.k];
     ui.bubble(a.id, text, a.k === 'cap' || a.k === 'duel');
     if (seat && ['call', 'raise', 'cap', 'check'].includes(a.k)) {
       const rest = seat.actor.hands[1].clone(), out = V(0.12, 0.74, 1.0);
@@ -145,7 +145,7 @@ export class Money {
     if (a.k === 'duel') {
       T.point(a.id, a.at);
       if (m.versus) later(0.95, () => ui.versus(m.versus));
-      later(0.95, () => { ui.bubble(a.lose, '比输了…'); T.shock(a.lose); if (a.lose === s.you) ui.buzz([120]); });
+      later(0.95, () => { ui.bubble(a.lose, tr('比输了…')); T.shock(a.lose); if (a.lose === s.you) ui.buzz([120]); });
       later(1.5, () => { this.fold(a.lose, s); if (seat) seat.actor.hands[1] = V(0.17, 0.7, 0.58); });
     }
   }
@@ -172,7 +172,7 @@ export class Money {
     if (shown.some(x => x.id === s.you)) later(t0, () => { T.stow = 0; T.lift(true); });
     shown.forEach((x, k) => {
       const seat = T.seats.get(x.id), d = t0 + 0.25 + k * 0.35;
-      later(d + 0.35, () => T.ui.bubble(x.id, x.name, x.win, 5));
+      later(d + 0.35, () => T.ui.bubble(x.id, tr(x.name), x.win, 5));
       if (!seat) return;
       later(d, () => { seat.fan.forEach(c => c.removeFromParent()); seat.fan = []; seat.actor.hands = seat.actor.restHands(); });
       const base = T.spot(x.id, 1.02), n = x.cards.length;
@@ -186,8 +186,8 @@ export class Money {
     });
     const t1 = t0 + 0.7 + shown.length * 0.35;
     later(t1, () => {
-      const me = r.find(x => x.id === s.you), names = wins.map(x => T.ui.name(x.id)).join('、'), kind = wins[0].name;
-      T.ui.say(`${names}${wins.length > 1 ? '平分' : '赢'}了 ${num(m.pot)}${kind ? ' · ' + kind : ''}`, me && me.win ? 'ok' : me && me.d < 0 ? 'bad' : '', 3.2);
+      const me = r.find(x => x.id === s.you), names = wins.map(x => T.ui.name(x.id)).join(tr('、')), kind = wins[0].name;
+      T.ui.say(tr(wins.length > 1 ? '{0}平分了 {1}' : '{0}赢了 {1}', names, num(m.pot)) + (kind ? ' · ' + tr(kind) : ''), me && me.win ? 'ok' : me && me.d < 0 ? 'bad' : '', 3.2);
       T.ui.scored();
       for (const b of this.bets.values()) b.g.removeFromParent();
       this.bets.clear();

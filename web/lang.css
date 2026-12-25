@@ -1,0 +1,41 @@
+/* 选语言的按钮和面板，以及长单词语言的字号。中文不受影响。 */
+.langOpen { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.langOpen svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; }
+body > .langOpen { position: fixed; top: 12px; right: max(12px, env(safe-area-inset-right)); z-index: 5; width: auto; min-height: 42px; margin: 0; padding: 4px 14px; font-size: 16px; background: #fff7df; }
+#ask > .langOpen { width: auto; font-size: 16px; min-height: 40px; }
+.langBack { position: absolute; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 12px; background: #040612b0; pointer-events: auto; }
+body > .langBack { position: fixed; }
+.langBox { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; width: min(440px, 100%); max-height: 100%; overflow: auto; padding: 16px; background: #171b3d; border: 4px solid #0a0d22; border-radius: 20px 26px 18px 28px; }
+.langBox button { width: 100%; min-height: 50px; margin: 0; padding: 4px; font-size: 17px; background: #fff7df; }
+.langBox button.on { background: #ffd25a; }
+
+/* 外文比中文长：放不下的地方缩小、折行。html 上的 lang 由 i18n.js 写 */
+html:not([lang^=zh]) #panel .row { flex-wrap: wrap; }
+html:not([lang^=zh]) #panel .row:not(.rank) > span:first-child { min-width: 0; font-size: 14px; }
+html:not([lang^=zh]) #panel .row .mini { flex: 1 1 auto; padding: 2px 4px; font-size: 14px; }
+html:not([lang^=zh]) #panel .main { font-size: 19px; }
+html:not([lang^=zh]) #acts button { font-size: 16px; line-height: 1.15; }
+html:not([lang^=zh]) #acts.two button { font-size: 15px; }
+html:not([lang^=zh]) #bid.side { font-size: 15px; }
+html:not([lang^=zh]) #bid.side b { font-size: 16px; }
+html:not([lang^=zh]) .holdemTurn #bid strong { font-size: 14px; }
+html:not([lang^=zh]) .holdemTurn #bid.side .mini { font-size: 13px; }
+html:not([lang^=zh]) .chart { grid-template-columns: 1fr; }
+html:not([lang^=zh]) .meter { gap: 16px; font-size: 16px; }
+html:not([lang^=zh]) .breaker strong { font-size: clamp(16px, 4.4vmin, 23px); }
+html:not([lang^=zh]) #say .stamp { font-size: 24px; }
+html:not([lang^=zh]) [data-phase=SHOW] #say .stamp { font-size: 17px; padding: 4px 14px; }
+html:not([lang^=zh]) .standings #say .stamp { font-size: 17px; padding: 4px 12px; }
+html:not([lang^=zh]) #top small { font-size: 14px; line-height: 1.15; }
+html:not([lang^=zh]) #top button { font-size: 15px; padding: 2px 10px; }
+html:not([lang^=zh]) #cmp .line { font-size: 13px; }
+html:not([lang^=zh]) #cmp p { font-size: 14px; }
+html:not([lang^=zh]) .emoTabs .emoTab { flex: 1 1 auto; font-size: 13px; }
+html:not([lang^=zh]) .emoGrid .emoItem { font-size: 13px; }
+html:not([lang^=zh]) .emoSays .emoItem { font-size: 14px; line-height: 1.1; white-space: normal; }
+html:not([lang^=zh]) .emoSay { font-size: 18px; }
+html:not([lang^=zh]) main p { font-size: 13px; line-height: 1.35; }
+html:not([lang^=zh]) #panel .challenge { gap: 4px; }
+html:not([lang^=zh]) #panel .challenge > span:first-child, html:not([lang^=zh]) #panel .challenge .mini { font-size: 13px; }
+html:lang(ja) .holdemTurn #acts.two button { font-size: 13px; }
+html:lang(ru) main h1, html:lang(es) main h1, html:lang(de) main h1 { font-size: clamp(30px, 5vw, 64px); }

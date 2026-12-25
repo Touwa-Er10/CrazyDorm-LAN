@@ -3,7 +3,7 @@ import { GROUPS, EMOTES, sticker } from './emote-art.js';
 
 /** 快捷语。发出去的是 q0、q1……，只能往后加，别改前面的顺序 */
 const SAYS = ['你看我像骗子吗', '信我，就这一次', '谁心虚谁知道', '你不对劲', '你敢开吗', '别看我，看牌', '就这？', '这把稳了', '先欠着', '谁输谁带早饭', '明天还有早八', '小声点，有宿管'];
-const TABS = [...GROUPS.map(g => g[0]), '快捷语'];
+const TABS = [...GROUPS.map(g => tr(g[0])), tr('快捷语')];
 const SHOW_MS = 2600, REST_MS = 900;
 const div = (cls, ...kids) => { const e = document.createElement('div'); e.className = cls; e.append(...kids); return e; };
 const btn = (cls, label, fn) => { const e = document.createElement('button'); e.className = cls; e.setAttribute('aria-label', label); e.onclick = fn; return e; };
@@ -13,7 +13,7 @@ export function setupEmotes(frame, send, get) {
   const css = document.createElement('link');
   css.rel = 'stylesheet'; css.href = 'emotes.css';
   document.head.append(css);
-  const layer = div('emoLayer'), open = btn('emoOpen', '发表情', () => panel.childElementCount ? close() : show()), panel = div('emoPanel');
+  const layer = div('emoLayer'), open = btn('emoOpen', tr('发表情'), () => panel.childElementCount ? close() : show()), panel = div('emoPanel');
   frame.append(layer, open, panel);
   const live = new Map();
   let tab = 0, face = '', rested = 0;
@@ -23,10 +23,10 @@ export function setupEmotes(frame, send, get) {
   function close() { panel.replaceChildren(); }
   function show() {
     const av = mine(), talk = tab === GROUPS.length, grid = div(talk ? 'emoSays' : 'emoGrid');
-    if (talk) SAYS.forEach((text, i) => { const b = btn('emoItem', text, () => pick('q' + i)); b.textContent = text; grid.append(b); });
+    if (talk) SAYS.map(s => tr(s)).forEach((text, i) => { const b = btn('emoItem', text, () => pick('q' + i)); b.textContent = text; grid.append(b); });
     else for (const e of GROUPS[tab][1]) {
-      const pic = div('emoPic'), b = btn('emoItem', e.name, () => pick(e.id)), name = document.createElement('span');
-      name.textContent = e.name;
+      const pic = div('emoPic'), b = btn('emoItem', tr(e.name), () => pick(e.id)), name = document.createElement('span');
+      name.textContent = tr(e.name);
       b.append(pic, name);
       grid.append(b);
       put(pic, av, e.id, 160);
@@ -49,7 +49,7 @@ export function setupEmotes(frame, send, get) {
   return {
     /** 有人发了表情 */
     got(id, e) {
-      const s = get.state(), p = s && s.players.find(x => x.id === id), def = EMOTES.get(e), text = /^q\d+$/.test(e) && SAYS[e.slice(1)];
+      const s = get.state(), p = s && s.players.find(x => x.id === id), def = EMOTES.get(e), text = /^q\d+$/.test(e) && tr(SAYS[e.slice(1)] || '');
       if (!p) return;
       if (text) {
         drop(id);
@@ -61,7 +61,7 @@ export function setupEmotes(frame, send, get) {
       if (!def) return get.other(id, e);
       drop(id);
       const pic = div('emoPic ' + def.move), name = div('emoName'), el = div('emoBig', pic, name);
-      name.textContent = def.name;
+      name.textContent = tr(def.name);
       el.style.visibility = 'hidden';
       layer.append(el);
       const o = { el, ready: false, timer: 0 };
