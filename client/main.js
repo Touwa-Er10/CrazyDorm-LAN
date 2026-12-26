@@ -9,7 +9,8 @@ import { CARD_NAME } from './cards.js';
 import * as anim from './anim.js';
 import { num } from './chips.js';
 import { compareBox, chartRows } from './ranks.js';
-import { connect, send, room } from './net.js';
+import { connect, send, room, leaveRoom } from './net.js';
+import { sfx, toggle, musicOn, sfxOn, stopAudio } from './sound.js';
 
 const MODES = {
   DECK: [tr('质疑扑克'), tr('默认')], DEVIL: [tr('质疑扑克'), tr('小心')], CHAOS: [tr('质疑扑克'), tr('小心也没用')], DICE: [tr('海盗骰子'), tr('默认')], DICE_WILD: [tr('海盗骰子'), tr('万能一')], HOLDEM: [tr('德州扑克')], GOLDEN: [tr('炸金花')],
@@ -98,7 +99,7 @@ function onState(s) {
     dueling = false;
     raising = false;
     raise = s.m ? s.m.min || 0 : 0;
-    if (s.phase === 'PLAY' && s.turn === s.you) ui.buzz([90]);
+    if (s.phase === 'PLAY' && s.turn === s.you) { ui.buzz([90]); sfx('turn'); }
     else if (s.phase === 'AIM' && s.aim.includes(s.you)) ui.buzz([90]);
   }
   table.syncSeats(s);
@@ -123,7 +124,7 @@ function stage(s, prev, back) {
   if (s.phase === 'PLAY') {
     if (!same) { table.settle(s); table.deal(s, back); if (back) table.restorePile(s); if (s.notice) ui.say(trServer(s.notice), '', 2); return; }
     if (s.last && (!prev.last || prev.pile !== s.pile)) table.play(s);
-    if (s.bid && (!prev.bid || prev.bid.q !== s.bid.q || prev.bid.f !== s.bid.f)) ui.bubble(s.bid.by, tr('{0} 个 {1}', s.bid.q, s.bid.f));
+    if (s.bid && (!prev.bid || prev.bid.q !== s.bid.q || prev.bid.f !== s.bid.f)) sfx('pop'), ui.bubble(s.bid.by, tr('{0} 个 {1}', s.bid.q, s.bid.f));
     table.shot(table.me && table.me.alive ? 'table' : 'ghost');
     return;
   }
@@ -426,9 +427,10 @@ function menuSheet() {
   const lobby = S.phase === 'LOBBY', on = store.get('buzz', '1') === '1';
   const shade = h('input', { type: 'range', min: 0, max: 80, value: 80 - store.get('shade', '0'), 'aria-label': tr('画面亮度') });
   shade.addEventListener('input', () => { store.set('shade', 80 - shade.value); applyShade(); });
-  const quit = h('button', { class: 'red', onclick: () => { send({ t: 'leave' }); if (Native) Native.home(); } }, tr('离开房间'));
+  const quit = h('button', { class: 'red', onclick: quitRoom }, tr('离开房间'));
   sheet(h('label', { class: 'row' }, h('span', null, tr('画面亮度')), shade),
     h('button', { onclick: () => { store.set('buzz', on ? '0' : '1'); menuSheet(); } }, on ? tr('震动提示：开') : tr('震动提示：关')),
+    h('div', { class: 'row' }, ...[['music', tr('音乐'), musicOn()], ['sfx', tr('音效'), sfxOn()]].map(([k, name, yes]) => h('button', { onclick: () => { toggle(k); menuSheet(); } }, `${name}${yes ? tr('：开') : tr('：关')}`))),
     langButton(),
     h('button', {onclick:rightsSheet}, tr('版权与使用许可')),
     S.host && S.m && h('button', { onclick: () => { send({ t: 'settle' }); closeSheet(); } }, tr('收摊，看总分（这一手不算）')),
@@ -443,10 +445,29 @@ function toast(msg, stay) {
   el.toast.textContent = msg;
   if (msg && !stay) toastT = setTimeout(() => toast(''), 2300);
 }
+const guestApp = navigator.userAgent.includes('CrazyDormGuest/');
+function goHome() {
+  if (Native) Native.home();
+  else if (guestApp) location.href = 'dorm-lan://home';
+}
+function quitRoom() {
+  leaveRoom(() => {
+    if (guestApp || Native) goHome();
+    else stop(tr('你已经离开了房间'));
+  });
+}
+// 安卓客人通过系统返回键离开时，也先通知房主释放座位。
+if (guestApp) addEventListener('lan-leave', quitRoom);
 function stop(msg) {
   over = true;
   toast('');
-  sheet(h('h2', null, msg), h('button', { class: 'main', onclick: () => location.reload() }, tr('重新加入')), Native && h('button', { onclick: () => Native.home() }, tr('回到首页')));
+  stopAudio();
+  closeSheet();
+  el.frame.style.display = 'none';
+  const home = h('div', { id: 'ask' }, h('h1', null, tr('疯狂宿舍')), h('p', { role: 'status' }, msg),
+    (Native || guestApp) && h('button', { class: 'main', onclick: goHome }, tr('回到首页')),
+    h('button', { class: Native || guestApp ? '' : 'main', onclick: () => location.reload() }, tr('重新加入')));
+  document.body.append(home);
 }
 
 // ================= 画面循环 =================
@@ -461,8 +482,9 @@ function resize() {
   setResolution(wide, high, 1);
   for (const c of [table && table.camera, picker && picker.camera]) if (c) { c.aspect = wide / high; c.updateProjectionMatrix(); }
 }
-let quality = 1.75, lastT = 0, slow = 0, frames = 0;
+let ticked = 0, quality = 1.75, lastT = 0, slow = 0, frames = 0;
 function loop(t) {
+  if (over && S) return;
   requestAnimationFrame(loop);
   const raw = (t - lastT) / 1000, dt = Math.min(0.05, raw);
   if (raw < 0.012) return;
@@ -476,6 +498,8 @@ function loop(t) {
     picker.update(dt, anim.now());
     renderer.render(picker.scene, picker.camera);
   } else if (mode === 'table') { table.update(dt); renderer.render(table.scene, table.camera); placeTags(); emo.place(); }
+  const left = endAt && S && ((S.phase === 'PLAY' && S.turn === S.you) || (S.chooser === S.you && S.phase === 'SWITCH')) ? Math.ceil((endAt - performance.now()) / 1000) : 0;
+  if (left !== ticked) { ticked = left; if (left > 0 && left <= 5) sfx('tick'); }
   el.time.style.transform = `scaleX(${endAt && S && ['PLAY', 'AIM', 'SWITCH'].includes(S.phase) ? Math.max(0, Math.min(1, (endAt - performance.now()) / fullTime)) : 0})`;
 }
 function pointer(canvas) {
@@ -494,7 +518,8 @@ function pointer(canvas) {
 
 function begin() {
   connect({
-    state: onState, error: m => toast(trServer(m.msg)), emote: m => emo.got(m.id, m.e),
+    state: onState, error: m => toast(trServer(m.msg)), emote: m => { sfx('pop'); emo.got(m.id, m.e); },
+    closed: () => stop(tr('房主已关闭房间')),
     kicked: () => stop(tr('你已经离开了房间')), full: () => stop(tr('房间满了，最多 8 个人')), replaced: () => stop(tr('你在另一个页面打开了游戏')),
     noroom: () => start(tr('这个房间已经散了，或者房号不对')), busy: () => start(tr('服务器上的房间满了，过一会再试')),
     lost: () => { lost = true; toast(tr('连接断了，正在重连…'), true); },

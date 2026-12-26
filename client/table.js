@@ -6,6 +6,7 @@ import { Card, CARD_W, CARD_H, makeDie } from './cards.js';
 import { reaction, puff } from './electric.js';
 import { Money } from './chips.js';
 import { run, later, ease, now } from './anim.js';
+import { sfx } from './sound.js';
 
 const PILE = V(0, TABLE_Y + 0.02, 0.28), DECK = V(0, TABLE_Y + 0.08, -0.1);
 const HAND_D = 1.25; // 手牌离镜头多远
@@ -150,6 +151,7 @@ export class Table {
     seat.fan.push(c);
     this.layFan(seat, n);
     if (quick) return;
+    later(delay, () => sfx('card'));
     const to = c.position.clone(), rz = c.rotation.z, from = seat.fanAt.worldToLocal(DECK.clone());
     c.visible = false;
     run(0.32, t => { c.visible = true; c.position.lerpVectors(from, to, t); c.position.y += Math.sin(t * Math.PI) * 0.25; c.rotation.z = rz + (1 - t) * 4; }, { delay, e: ease.out });
@@ -168,12 +170,14 @@ export class Table {
     const h = { card, kind, sel: false, fly: quick ? 1 : 0, from: null, flip: quick ? 0 : 1 };
     this.hand.push(h);
     card.visible = quick;
+    if (!quick) later(delay, () => sfx('card'));
     if (!quick) run(0.36, t => { if (!h.from) { this.camera.updateMatrixWorld(); h.from = this.camera.worldToLocal(DECK.clone()); card.visible = true; } h.fly = t; }, { delay, e: ease.out });
   }
   /** 拿起或盖下自己的牌 */
   lift(up) {
     if (this.handUp === up || !this.hand.length) return;
     this.handUp = up;
+    sfx('flip');
     if (up) this.ui.hint('');
     else this.hand.forEach(h => { h.sel = false; });
     this.hand.forEach((h, i) => { const a = h.flip, b = up ? 0 : 1; run(0.32, t => { h.flip = a + (b - a) * t; }, { delay: i * 0.05 }); });
@@ -209,7 +213,7 @@ export class Table {
       m.userData.up = -0.5;
       run(0.5, t => { m.userData.up = -0.5 * (1 - t); m.userData.spin = (1 - t) * 6; }, { delay: 1.1 + i * 0.07, e: ease.back });
     });
-    if (!quick) this.ui.say(tr('摇骰子'), '', 1);
+    if (!quick) { sfx('dice'); this.ui.say(tr('摇骰子'), '', 1); }
   }
   addCup(id, quick) {
     const seat = this.seats.get(id), pos = this.spot(id, 0.95);
@@ -253,6 +257,7 @@ export class Table {
       }
     }
     this.last = [];
+    sfx('card');
     for (let i = 0; i < n; i++) this.toPile(from[i] || DECK, i, n, false);
     this.ui.bubble(by, tr('{0} 张 {1}', n, s.table));
   }
@@ -284,18 +289,19 @@ export class Table {
   }
   reveal(s, quick) {
     const r = s.reveal, spot = r.kind.startsWith('spot');
-    if (!quick) { this.ui.bubble(r.caller, spot ? tr('正好！') : tr('骗子！'), true); this.point(r.caller, r.accused); }
+    if (!quick) { this.ui.bubble(r.caller, spot ? tr('正好！') : tr('骗子！'), true); this.point(r.caller, r.accused); sfx('liar'); }
     if (s.dice) return this.revealDice(s, quick);
     this.stow = 0.3; // 手牌让开一点，但不翻过去
     later(quick ? 0 : 0.7, () => this.shot('pile'));
     const n = r.cards.length, t0 = quick ? 0 : 1.25;
     this.last.forEach((c, i) => {
+      later(t0 + i * 0.5, () => sfx('flip'));
       c.show(r.cards[i]);
       const from = c.position.clone(), q0 = c.quaternion.clone(), to = V((i - (n - 1) / 2) * 0.52 + 0.3, TABLE_Y + 0.5, 0.55), q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.65, 0, 0));
       run(0.5, t => { c.position.lerpVectors(from, to, t); c.position.y += Math.sin(t * Math.PI) * 0.15; c.quaternion.slerpQuaternions(q0, q1, t); c.scale.setScalar(0.8 + 0.5 * t); }, { delay: t0 + i * 0.5, e: ease.io });
     });
     const text = { lie: [tr('假的！'), 'bad'], truth: [tr('真的…'), 'ok'], devil: [tr('恶魔牌！'), 'bad'], chaos: [tr('混乱牌！'), 'bad'], master: [tr('主人牌！'), 'bad'] }[r.kind];
-    later(t0 + n * 0.5 + 0.25, () => { this.ui.say(text[0], text[1], 1.9); this.shock(r.kind === 'truth' ? r.caller : r.accused); });
+    later(t0 + n * 0.5 + 0.25, () => { sfx(r.kind === 'truth' ? 'good' : 'bad'); this.ui.say(text[0], text[1], 1.9); this.shock(r.kind === 'truth' ? r.caller : r.accused); });
   }
   shock(id) {
     const seat = this.seats.get(id);
@@ -321,7 +327,7 @@ export class Table {
       });
     });
     const text = { lie: [tr('吹牛！'), 'bad'], truth: [tr('真有这么多…'), 'ok'], spot_ok: [tr('真的正好！'), 'ok'], spot_bad: [tr('不是正好…'), 'bad'] }[s.reveal.kind];
-    later(quick ? 0 : 3.1, () => this.ui.say(tr('一共 {0} 个，{1}', s.actual, text[0]), text[1], 2.1));
+    later(quick ? 0 : 3.1, () => { sfx(text[1] === 'ok' ? 'good' : 'bad'); this.ui.say(tr('一共 {0} 个，{1}', s.actual, text[0]), text[1], 2.1); });
   }
 
   verdict(s) {
@@ -364,6 +370,7 @@ export class Table {
   }
   over(s) {
     this.shot('ghost');
+    sfx(s.winner ? 'win' : 'lose');
     const seat = this.seats.get(s.winner);
     if (seat) { this.shot('one', seat.root.position); this.cheer = seat; }
     this.ui.say(s.standings ? tr('{0}是大赢家', this.ui.name(s.winner)) : s.winner ? (s.winner === s.you ? tr('你活到了最后！') : tr('{0}活到了最后', this.ui.name(s.winner))) : tr('一个都没剩'), s.winner ? 'ok' : 'bad', 4);

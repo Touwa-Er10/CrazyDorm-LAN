@@ -1,7 +1,7 @@
 import { THREE, V, canvasTexture } from './gfx.js';
 import { run, later, ease } from './anim.js';
+import { sfx, duck } from './sound.js';
 
-let ctx;
 export function showBox(s,ui,send) {
   const root=document.getElementById('electric');
   root.replaceChildren();
@@ -12,7 +12,6 @@ export function showBox(s,ui,send) {
     const k=i+1, used=p.used & (1<<i), selected=result && s.key===k;
     const btn=h('button',{class:(used?'down ':'')+(selected?(s.shocked?'zap':'safe'):''),
       disabled:result || !mine || used,onclick:()=>{
-        if(window.AudioContext){ctx ||= new AudioContext();ctx.resume();}
         send({t:'press',key:k,seq:s.seq});
       },'aria-label':String(k)});
     btn.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="50">'+k+'</text></svg>';
@@ -37,13 +36,6 @@ export function showBox(s,ui,send) {
     }
   });
   if(result) {
-    if(ctx && ctx.state==='running'){
-      const tone=ctx.createOscillator(),g=ctx.createGain();
-      tone.type=s.shocked?'sawtooth':'triangle';tone.frequency.value=s.shocked?118:500;
-      tone.frequency.exponentialRampToValueAtTime(50,ctx.currentTime+.12);
-      g.gain.setValueAtTime(.085,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.2);
-      tone.connect(g).connect(ctx.destination);tone.start();tone.stop(ctx.currentTime+.22);
-    }
     later(.8,()=>root.replaceChildren());
   }
 }
@@ -74,6 +66,7 @@ function bones(c){
 export function reaction(T,seat,s){
   const a=seat.actor,root=seat.root,who=T.ui.name(s.chooser);
   if(!s.shocked){
+    sfx('safe');
     T.ui.say(tr('{0}按了 {1} 号，安全！',who,s.key),'ok',1.7);
     const rest=a.hands[1].clone();
     const drop=decal(root,V(-.44,1.82,.4),.26,.36,c=>{
@@ -83,6 +76,7 @@ export function reaction(T,seat,s){
     return;
   }
   T.ui.say(tr('{0}按了 {1} 号，触电出局！',who,s.key),'bad',2);
+  sfx('zap');duck(1.6);
   T.ui.buzz([120,70,140]);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!reduced) T.camera.userData.shake=.66;

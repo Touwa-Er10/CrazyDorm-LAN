@@ -1,5 +1,10 @@
 // 英文。左边是中文原文，右边是译文，{0} {1} 的位置可以挪，但不能少
 addWords({
+  "音乐": "Music",
+  "音效": "SFX",
+  "：开": ": on",
+  "：关": ": off",
+  "房主已关闭房间": "The host closed the room.",
   "质疑扑克": "Liar's Cards",
   "默认": "Classic",
   "小心": "Careful",

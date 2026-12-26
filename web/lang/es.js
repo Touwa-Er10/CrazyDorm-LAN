@@ -1,5 +1,10 @@
 // 西班牙文。左边是中文原文，右边是译文，{0} {1} 的位置可以挪，但不能少
 addWords({
+  "音乐": "Música",
+  "音效": "Efectos",
+  "：开": ": sí",
+  "：关": ": no",
+  "房主已关闭房间": "El anfitrión cerró la sala.",
   "质疑扑克": "Póker mentiroso",
   "默认": "Clásico",
   "小心": "Cuidado",

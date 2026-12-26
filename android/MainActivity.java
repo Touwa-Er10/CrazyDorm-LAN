@@ -42,9 +42,17 @@ public class MainActivity extends Activity {
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         if(local) w.addJavascriptInterface(new Launcher(),"Launcher");
         else if(server!=null) w.addJavascriptInterface(new Host(),"LightsOut");
+        // 客人加载房主的页面，不向它开放原生接口，只允许回到本机首页。
+        final boolean guest=!local && server==null;
+        if(guest)s.setUserAgentString(s.getUserAgentString()+" CrazyDormGuest/1");
         final String base=url.split("[?]")[0];
         w.setWebViewClient(new WebViewClient(){
-            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r){return true;}
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r){
+                if(guest && r.isForMainFrame() && "dorm-lan://home".equals(r.getUrl().toString())){
+                    v.post(()->{if(v==view && server==null)home();});
+                }
+                return true;
+            }
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 String u=r.getUrl().toString();
                 if(u.startsWith(local?"file:///android_asset/web/":base))return null;
@@ -132,10 +140,17 @@ public class MainActivity extends Activity {
             }catch(IOException ignored){}
         }
     }
+    private void leaveTable(){
+        if(server!=null){home();return;}
+        WebView guest=view;
+        guest.evaluateJavascript("window.dispatchEvent(new Event('lan-leave'))", null);
+        // 兼容旧版房主的页面和已经断网的客人。
+        guest.postDelayed(()->{if(view==guest && !isFinishing())home();},1600);
+    }
     @Override public void onBackPressed(){
         if(atHome){finish();return;}
         new AlertDialog.Builder(this).setMessage(text(server==null?"leave_table":"close_room"))
-            .setNegativeButton(text("keep_playing"),null).setPositiveButton(text("go_home"),(d,i)->home()).show();
+            .setNegativeButton(text("keep_playing"),null).setPositiveButton(text("go_home"),(d,i)->leaveTable()).show();
     }
     @Override public void onWindowFocusChanged(boolean f){super.onWindowFocusChanged(f);if(f)getWindow().getDecorView().setSystemUiVisibility(5894);}
     @Override protected void onPause(){view.onPause();super.onPause();}

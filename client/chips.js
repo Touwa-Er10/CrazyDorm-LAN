@@ -3,6 +3,7 @@ import { THREE, V, Kit, canvasTexture, ring, scribble, crayonMat, paint } from '
 import { TABLE_Y } from './room.js';
 import { Card } from './cards.js';
 import { run, later, ease } from './anim.js';
+import { sfx } from './sound.js';
 
 const VALUE = [[5000, '#8f6fe0'], [1000, '#ffcf3d'], [500, '#49b3f2'], [100, '#f0654a'], [50, '#fff3d6']];
 const POT = V(0, TABLE_Y + 0.02, 0.6), BOARD_Z = 0.1, DECK = V(0, TABLE_Y + 0.08, -0.1);
@@ -48,7 +49,7 @@ export class Money {
   edge(id) { return this.t.spot(id, 1.25); }
   betSpot(id) { const p = this.t.spot(id, 0.93); if (!this.t.seats.has(id)) p.set(-0.62, p.y, 0.86); return p; }
   put(n, at) { const g = stack(n); g.position.copy(at); this.t.props.add(g); return g; }
-  fly(g, from, to, delay = 0, done) { g.visible = delay === 0; run(0.4, t => { g.visible = true; g.position.lerpVectors(from, to, t); g.position.y += Math.sin(t * Math.PI) * 0.22; }, { delay, done }); }
+  fly(g, from, to, delay = 0, done) { later(delay, () => sfx('chip')); g.visible = delay === 0; run(0.4, t => { g.visible = true; g.position.lerpVectors(from, to, t); g.position.y += Math.sin(t * Math.PI) * 0.22; }, { delay, done }); }
 
   /** 发牌、下底注 */
   deal(s, quick) {
@@ -113,6 +114,7 @@ export class Money {
     this.board[i] = c;
     if (quick) return;
     c.visible = false;
+    later(delay, () => sfx('flip'));
     run(0.45, t => { c.visible = true; c.position.lerpVectors(DECK, to, Math.min(1, t * 1.4)); c.position.y += Math.sin(t * Math.PI) * 0.2; c.quaternion.slerpQuaternions(start, end, t); }, { delay });
   }
 
@@ -141,11 +143,12 @@ export class Money {
       run(0.55, t => { seat.actor.hands[1] = rest.clone().lerp(out, Math.sin(t * Math.PI)); });
     }
     if (seat && a.k === 'look') run(1, t => { seat.actor.nod = 0.28 * Math.sin(t * Math.PI); });
+    if (a.k === 'check' || a.k === 'fold') sfx(a.k === 'check' ? 'tick' : 'card');
     if (a.k === 'cap') ui.buzz([60]);
     if (a.k === 'duel') {
       T.point(a.id, a.at);
       if (m.versus) later(0.95, () => ui.versus(m.versus));
-      later(0.95, () => { ui.bubble(a.lose, tr('比输了…')); T.shock(a.lose); if (a.lose === s.you) ui.buzz([120]); });
+      later(0.95, () => { sfx('bad'); ui.bubble(a.lose, tr('比输了…')); T.shock(a.lose); if (a.lose === s.you) ui.buzz([120]); });
       later(1.5, () => { this.fold(a.lose, s); if (seat) seat.actor.hands[1] = V(0.17, 0.7, 0.58); });
     }
   }
@@ -174,7 +177,7 @@ export class Money {
       const seat = T.seats.get(x.id), d = t0 + 0.25 + k * 0.35;
       later(d + 0.35, () => T.ui.bubble(x.id, tr(x.name), x.win, 5));
       if (!seat) return;
-      later(d, () => { seat.fan.forEach(c => c.removeFromParent()); seat.fan = []; seat.actor.hands = seat.actor.restHands(); });
+      later(d, () => { sfx('flip'); seat.fan.forEach(c => c.removeFromParent()); seat.fan = []; seat.actor.hands = seat.actor.restHands(); });
       const base = T.spot(x.id, 1.02), n = x.cards.length;
       x.cards.forEach((kind, i) => {
         const c = new Card(kind, 0.35), to = base.clone().add(V((i - (n - 1) / 2) * 0.33 * small, 0.45 * small, i * 0.012)), q = aimCam(to, T), q0 = q.clone().multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), Math.PI));
@@ -188,6 +191,7 @@ export class Money {
     later(t1, () => {
       const me = r.find(x => x.id === s.you), names = wins.map(x => T.ui.name(x.id)).join(tr('、')), kind = wins[0].name;
       T.ui.say(tr(wins.length > 1 ? '{0}平分了 {1}' : '{0}赢了 {1}', names, num(m.pot)) + (kind ? ' · ' + tr(kind) : ''), me && me.win ? 'ok' : me && me.d < 0 ? 'bad' : '', 3.2);
+      sfx(me && me.win ? 'win' : me && me.d < 0 ? 'bad' : 'good');
       T.ui.scored();
       for (const b of this.bets.values()) b.g.removeFromParent();
       this.bets.clear();

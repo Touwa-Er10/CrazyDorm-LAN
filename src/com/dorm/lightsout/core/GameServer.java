@@ -31,6 +31,8 @@ public final class GameServer {
     private final ServerSocket socket;
     private final AtomicInteger open = new AtomicInteger();
     private final java.util.Set<Socket> clients = java.util.Collections.synchronizedSet(new java.util.HashSet<Socket>());
+    private final java.util.Set<WsConn> peers = java.util.Collections.newSetFromMap(
+            new java.util.concurrent.ConcurrentHashMap<WsConn, Boolean>());
     private final boolean localOnly;
     private volatile boolean running = true;
 
@@ -66,9 +68,19 @@ public final class GameServer {
     public void stop() {
         running = false;
         closeQuietly(socket);
-        synchronized (clients) {
-            for (Socket c : clients) closeQuietly(c);
+        // 先让发送线程把关房通知发出去，避免客人把关房当成掉线反复重连。
+        for (WsConn peer : peers) {
+            peer.send("{\"t\":\"closed\"}");
+            peer.close();
         }
+        thread("shutdown", new Runnable() {
+            public void run() {
+                try { Thread.sleep(450); } catch (InterruptedException ignored) { }
+                synchronized (clients) {
+                    for (Socket c : clients) closeQuietly(c);
+                }
+            }
+        });
     }
 
     private static void thread(String name, Runnable r) {
@@ -262,6 +274,7 @@ public final class GameServer {
                     writeLoop();
                 }
             });
+            peers.add(this);
             Player me = null;
             Room room = null;
             try {
@@ -286,6 +299,7 @@ public final class GameServer {
                 }
             } finally {
                 close();
+                peers.remove(this);
                 if (me != null) room.disconnected(me, this);
             }
         }

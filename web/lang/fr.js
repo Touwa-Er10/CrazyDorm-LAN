@@ -1,5 +1,10 @@
 // 法文。左边是中文原文，右边是译文，{0} {1} 的位置可以挪，但不能少
 addWords({
+  "音乐": "Musique",
+  "音效": "Effets",
+  "：开": " : oui",
+  "：关": " : non",
+  "房主已关闭房间": "La salle a été fermée par l’hôte.",
   "质疑扑克": "Poker menteur",
   "默认": "Classique",
   "小心": "Prudence",

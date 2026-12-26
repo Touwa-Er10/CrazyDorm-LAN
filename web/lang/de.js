@@ -1,5 +1,10 @@
 // 德文。左边是中文原文，右边是译文，{0} {1} 的位置可以挪，但不能少
 addWords({
+  "音乐": "Musik",
+  "音效": "Effekte",
+  "：开": ": an",
+  "：关": ": aus",
+  "房主已关闭房间": "Der Host hat den Raum geschlossen.",
   "质疑扑克": "Lügenpoker",
   "默认": "Klassisch",
   "小心": "Vorsicht",
